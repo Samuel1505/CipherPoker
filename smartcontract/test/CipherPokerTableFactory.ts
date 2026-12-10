@@ -30,7 +30,7 @@ describe("CipherPokerTableFactory", function () {
     const game = await ethers.getContractAt("CipherPokerDealPOC", table.gameAddress);
     expect(await game.getFunction("playerOne").staticCall()).to.equal(creator.address);
     expect(await game.getFunction("playerTwo").staticCall()).to.equal(invitee.address);
-    expect(await game.getFunction("dealVersion").staticCall()).to.equal(7n);
+    expect(await game.getFunction("dealVersion").staticCall()).to.equal(8n);
   });
 
   it("allows public joining and creator cancellation", async function () {

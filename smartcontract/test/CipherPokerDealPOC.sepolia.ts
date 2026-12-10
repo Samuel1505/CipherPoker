@@ -34,7 +34,7 @@ describe("Sepolia:CipherPokerDealPOC", function () {
     }
 
     const contractAddress = await contract.getAddress();
-    expect(await contract.getFunction("dealVersion").staticCall()).to.equal(7n);
+    expect(await contract.getFunction("dealVersion").staticCall()).to.equal(8n);
     expect(await contract.getFunction("playerOne").staticCall()).to.equal(playerOne.address);
     expect(await contract.getFunction("playerTwo").staticCall()).to.equal(playerTwo.address);
     const phase = Number(await contract.getFunction("phase").staticCall());

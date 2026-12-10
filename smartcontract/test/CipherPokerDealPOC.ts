@@ -174,9 +174,37 @@ describe("CipherPokerDealPOC", function () {
     await expireCurrentPhase(contract);
 
     expect(await contract.getFunction("phase").staticCall()).to.equal(2n);
-    expect(await contract.getFunction("phaseDeadline").staticCall()).to.equal(0n);
+    expect(Number(await contract.getFunction("phaseDeadline").staticCall())).to.be.greaterThan(0);
     await contract.connect(playerOne).getFunction("startDeal").send();
     expect(await contract.getFunction("phase").staticCall()).to.equal(1n);
+  });
+
+  it("aborts a stalled retry instead of leaving the table stuck forever", async function () {
+    const { contract, playerOne } = await deployDealFixture();
+    await contract.connect(playerOne).getFunction("startDeal").send();
+    await expireCurrentPhase(contract); // AwaitingValidation -> RetryRequired
+    expect(await contract.getFunction("phase").staticCall()).to.equal(2n);
+
+    await expect(contract.getFunction("expirePhase").send()).to.be.revertedWith("phase has not expired");
+
+    await expireCurrentPhase(contract); // RetryRequired -> Aborted
+    expect(await contract.getFunction("phase").staticCall()).to.equal(6n);
+    await expect(contract.connect(playerOne).getFunction("startDeal").send()).to.be.revertedWith(
+      "deal is not ready",
+    );
+  });
+
+  it("rejects a retry after the retry window has passed", async function () {
+    const { contract, playerOne } = await deployDealFixture();
+    await contract.connect(playerOne).getFunction("startDeal").send();
+    await expireCurrentPhase(contract);
+    await ethers.provider.send("evm_increaseTime", [
+      Number(await contract.getFunction("PHASE_TIMEOUT").staticCall()) + 1,
+    ]);
+    await ethers.provider.send("evm_mine", []);
+    await expect(contract.connect(playerOne).getFunction("startDeal").send()).to.be.revertedWith(
+      "phase deadline passed",
+    );
   });
 
   it("does not advance rejected draws and can retry the same card position", async function () {

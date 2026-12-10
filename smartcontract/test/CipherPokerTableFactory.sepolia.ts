@@ -33,7 +33,7 @@ describe("Sepolia:CipherPokerTableFactory", function () {
     }
 
     const factoryAddress = await factory.getAddress();
-    expect(await factory.getFunction("factoryVersion").staticCall()).to.equal(4n);
+    expect(await factory.getFunction("factoryVersion").staticCall()).to.equal(5n);
     const createTx = await factory
       .connect(creator)
       .getFunction("createTable")
@@ -52,7 +52,7 @@ describe("Sepolia:CipherPokerTableFactory", function () {
     const game = await ethers.getContractAt("CipherPokerDealPOC", table.gameAddress);
     expect(await game.getFunction("playerOne").staticCall()).to.equal(creator.address);
     expect(await game.getFunction("playerTwo").staticCall()).to.equal(invitee.address);
-    expect(await game.getFunction("dealVersion").staticCall()).to.equal(7n);
+    expect(await game.getFunction("dealVersion").staticCall()).to.equal(8n);
 
     console.log(JSON.stringify({factoryAddress, tableId: tableId.toString(), gameAddress: table.gameAddress}));
   });

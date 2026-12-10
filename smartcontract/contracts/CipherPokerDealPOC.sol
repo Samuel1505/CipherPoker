@@ -29,7 +29,7 @@ contract CipherPokerDealPOC is ZamaEthereumConfig {
 
     address public immutable playerOne;
     address public immutable playerTwo;
-    uint8 public constant dealVersion = 7;
+    uint8 public constant dealVersion = 8;
     Phase public phase;
     SettlementReason public settlementReason;
     uint64 public phaseDeadline;
@@ -76,7 +76,7 @@ contract CipherPokerDealPOC is ZamaEthereumConfig {
             "deal is not ready"
         );
         require(drawnCardCount < CARDS_TO_DEAL, "deal is complete");
-        if (phase == Phase.Dealing) {
+        if (phase != Phase.Ready) {
             require(block.timestamp <= phaseDeadline, "phase deadline passed");
         }
 
@@ -122,7 +122,7 @@ contract CipherPokerDealPOC is ZamaEthereumConfig {
         bool allDrawsValid = abi.decode(abiEncodedValidity, (bool));
         if (!allDrawsValid) {
             phase = Phase.RetryRequired;
-            phaseDeadline = 0;
+            phaseDeadline = uint64(block.timestamp + PHASE_TIMEOUT);
             emit DealRejected(dealAttempt);
             return;
         }
@@ -237,23 +237,17 @@ contract CipherPokerDealPOC is ZamaEthereumConfig {
 
     function expirePhase() external {
         require(
-            phase == Phase.AwaitingValidation || phase == Phase.Dealing || phase == Phase.Dealt ||
-                phase == Phase.AwaitingShowdown,
+            phase == Phase.AwaitingValidation || phase == Phase.RetryRequired || phase == Phase.Dealing ||
+                phase == Phase.Dealt || phase == Phase.AwaitingShowdown,
             "phase cannot expire"
         );
         require(block.timestamp > phaseDeadline, "phase has not expired");
 
         if (phase == Phase.AwaitingValidation) {
+            // Give the players one more window to retry; if nobody does, RetryRequired aborts below.
             phase = Phase.RetryRequired;
-            phaseDeadline = 0;
+            phaseDeadline = uint64(block.timestamp + PHASE_TIMEOUT);
             emit DealTimedOut(dealAttempt);
-            return;
-        }
-
-        if (phase == Phase.Dealing || phase == Phase.Dealt) {
-            phase = Phase.Aborted;
-            phaseDeadline = 0;
-            emit RoundAborted(dealAttempt);
             return;
         }
 
@@ -261,5 +255,4 @@ contract CipherPokerDealPOC is ZamaEthereumConfig {
         phaseDeadline = 0;
         emit RoundAborted(dealAttempt);
     }
-
 }

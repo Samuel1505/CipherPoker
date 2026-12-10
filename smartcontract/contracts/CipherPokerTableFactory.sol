@@ -5,7 +5,7 @@ import {CipherPokerDealPOC} from "./CipherPokerDealPOC.sol";
 
 contract CipherPokerTableFactory {
     uint64 public constant OPEN_TABLE_TTL = 1 days;
-    uint8 public constant factoryVersion = 4;
+    uint8 public constant factoryVersion = 5;
 
     enum TableState {
         Open,
