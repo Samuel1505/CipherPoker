@@ -32,7 +32,7 @@ npm run test:sepolia:deal
 
 The deal test deploys a fresh version-7 contract unless `SEPOLIA_DEAL_POC_ADDRESS` points to a compatible instance in the ready, retryable, or fully-dealt phase. Each instance supports one round; a settled contract cannot be reused for another test. It verifies progressive private unique dealing, owner-only card decryption, encrypted scoring for all standard hand categories, and verified outcome reveal. Fund the first wallet for deployment, dealing, and evaluation transactions, and the second for the verified reveal and ACL checks; the test can take several minutes because FHEVM operations and public decryption are asynchronous.
 
-Local code is deal version 8 / factory version 5 (stalled retries now abort); the Sepolia runs below predate it and were for version 7 / factory 4. The verified version-7 deal deployment is `0x6E7CD7D30E7c39D1cbf8202953f356B1ce5ba8a5` (settled). The earlier version-4 deployment is superseded; each game instance supports one round.
+Local code is deal version 8 / factory version 5 (stalled retries now abort). Deal v8 passed on Sepolia at `0xE8FB42BcA22d16077352D8Ce4a324cf46c07E9a1`; the factory v5 Sepolia run is pending, and the factory runs below were for version 4. The verified version-7 deal deployment is `0x6E7CD7D30E7c39D1cbf8202953f356B1ce5ba8a5` (settled). The earlier version-4 deployment is superseded; each game instance supports one round.
 
 Deploy the table factory for a persistent Sepolia lobby:
 
