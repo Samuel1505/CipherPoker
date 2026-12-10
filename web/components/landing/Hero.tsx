@@ -35,7 +35,7 @@ export function Hero() {
         fill
         priority
         sizes="100vw"
-        className="-z-20 origin-[50%_45%] scale-[0.86] object-cover object-[50%_40%] saturate-[0.95] [mask-image:radial-gradient(ellipse_60%_68%_at_50%_48%,#000_45%,transparent_100%)]"
+        className="-z-20 object-cover object-[50%_40%] saturate-[0.95] sm:object-contain sm:object-[50%_50%] sm:[mask-image:linear-gradient(90deg,transparent,#000_14%,#000_86%,transparent)]"
       />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(5_12_13/0.35)_0%,rgb(5_12_13/0.0)_30%,rgb(5_12_13/0.15)_65%,rgb(5_12_13/0.85)_96%,#050c0d_100%)]" />
       <div aria-hidden="true" className="lamp absolute -top-24 right-[12%] -z-10 h-80 w-80" />
