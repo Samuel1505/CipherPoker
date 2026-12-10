@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { usePublicClient, useWriteContract } from "wagmi";
 import type { Abi, Hex } from "viem";
 import { describeError } from "@/lib/errors";
+import { withRetry } from "@/lib/chain";
 
 export type TxStatus = "idle" | "signing" | "pending" | "confirmed" | "failed";
 
@@ -27,7 +28,7 @@ export function useTx() {
       try {
         const hash = await writeContractAsync(args as Parameters<typeof writeContractAsync>[0]);
         setState({ status: "pending", hash });
-        const receipt = await publicClient!.waitForTransactionReceipt({ hash });
+        const receipt = await withRetry(() => publicClient!.waitForTransactionReceipt({ hash }));
         if (receipt.status !== "success") throw new Error("Transaction reverted on-chain.");
         setState({ status: "confirmed", hash });
         return receipt;

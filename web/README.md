@@ -34,6 +34,10 @@ Addresses, enums and chain config live in [lib/contracts.ts](lib/contracts.ts). 
 
 ## Tested / not tested
 
-Verified: lint, production build, landing/lobby/table render at 1440 px and 390 px; lobby and table read live Sepolia state; the Zama SDK public-decrypt (WASM + relayer) works from a real browser against a real handle and matches the on-chain winner.
+Verified end to end on Sepolia with two funded wallets, driving the real UI in headless Chromium (wallets were simulated in the test harness, which signs in Node; no keys touch the frontend): create table, join, the full 10-card deal loop (including resuming an interrupted deal), EIP-712 permit + user-decrypt of each player's own five cards, `evaluateHand` for both hands, public-decrypt of the outcome and `finalizeShowdown`. The UI showed the same winner the contract settled on, and the opponent's cards stayed sealed.
 
-Not verified (needs two funded Sepolia wallets): the write flows (create/join/cancel/expire, deal loop, finalize, showdown), EIP-712 user decryption of own cards, and the expire/abort UI.
+Also verified: lint, production build, landing/lobby/table at 1440 px and 390 px; the Zama SDK (WASM + relayer) runs in the browser.
+
+Not verified: a real browser-extension wallet (rejection and popup behaviour), cancel/expire-table, the expire-phase and aborted-round UI against a live deadline, and the draw/tie result screen.
+
+Public RPCs are load-balanced and rate-limited, so reads right after a receipt can hit a node that has not seen the block, and the relayer can 503. The hooks pin reads to the latest receipt's block and retry such transient failures (`lib/chain.ts`). For heavier use, set `NEXT_PUBLIC_SEPOLIA_RPC_URL` to a dedicated provider.

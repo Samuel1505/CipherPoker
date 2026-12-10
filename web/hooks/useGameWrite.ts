@@ -4,6 +4,7 @@ import { usePublicClient, useWriteContract } from "wagmi";
 import type { Address, Hex, TransactionReceipt } from "viem";
 import { dealAbi } from "@/lib/abi/deal";
 import { CHAIN_ID } from "@/lib/contracts";
+import { withRetry } from "@/lib/chain";
 
 export type GameFn = "startDeal" | "finalizeDeal" | "evaluateHand" | "finalizeShowdown" | "expirePhase";
 
@@ -22,7 +23,8 @@ export function useGameWrite(game?: Address, onTx?: (label: string, hash: Hex) =
         chainId: CHAIN_ID,
       } as Parameters<typeof writeContractAsync>[0]);
       onTx?.(functionName, hash);
-      const receipt = await pc.waitForTransactionReceipt({ hash });
+      // Load-balanced RPCs can throw while the tx is still propagating; the tx is already sent, so keep waiting.
+      const receipt = await withRetry(() => pc.waitForTransactionReceipt({ hash }));
       if (receipt.status !== "success") throw new Error(`${functionName} reverted on-chain.`);
       return receipt;
     },

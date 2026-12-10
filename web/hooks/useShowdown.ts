@@ -5,7 +5,8 @@ import type { Address, Hex } from "viem";
 import { useZamaSDK } from "@zama-fhe/react-sdk";
 import { dealAbi } from "@/lib/abi/deal";
 import { CHAIN_ID, Phase } from "@/lib/contracts";
-import { describeError } from "@/lib/errors";
+import { describeError, describeStack } from "@/lib/errors";
+import { withRetry } from "@/lib/chain";
 import { useGameWrite } from "./useGameWrite";
 import type { GameState } from "./useGame";
 
@@ -30,14 +31,16 @@ export function useShowdown(game: Address | undefined, onProgress: () => void, o
       setState({ running: true, step: "evaluating" });
       try {
         const base = { address: game, abi: dealAbi } as const;
-        const read = async () => {
-          const [phase, one, two] = await Promise.all([
-            pc.readContract({ ...base, functionName: "phase" }),
-            pc.readContract({ ...base, functionName: "hasEvaluated", args: [initial.playerOne] }),
-            pc.readContract({ ...base, functionName: "hasEvaluated", args: [initial.playerTwo] }),
-          ]);
-          return { phase: phase as Phase, one, two };
-        };
+        let minBlock: bigint | undefined; // pin reads to our latest receipt (RPC nodes can lag)
+        const read = () =>
+          withRetry(async () => {
+            const [phase, one, two] = await Promise.all([
+              pc.readContract({ ...base, functionName: "phase", blockNumber: minBlock }),
+              pc.readContract({ ...base, functionName: "hasEvaluated", args: [initial.playerOne], blockNumber: minBlock }),
+              pc.readContract({ ...base, functionName: "hasEvaluated", args: [initial.playerTwo], blockNumber: minBlock }),
+            ]);
+            return { phase: phase as Phase, one, two };
+          });
 
         let s = await read();
         if (s.phase === Phase.Dealt) {
@@ -48,7 +51,7 @@ export function useShowdown(game: Address | undefined, onProgress: () => void, o
           ] as const) {
             if (done) continue;
             setState({ running: true, step: "evaluating", detail: `Scoring ${label}'s hand under encryption…` });
-            await write("evaluateHand", [owner]);
+            minBlock = (await write("evaluateHand", [owner])).blockNumber;
             onProgress();
           }
           s = await read();
@@ -56,13 +59,14 @@ export function useShowdown(game: Address | undefined, onProgress: () => void, o
 
         if (s.phase === Phase.AwaitingShowdown) {
           setState({ running: true, step: "awaiting-proof" });
-          const handle = await pc.readContract({ ...base, functionName: "getEncryptedShowdownOutcome" });
-          const proof = await sdk.decryption.decryptPublicValues([handle]);
+          const handle = await withRetry(() => pc.readContract({ ...base, functionName: "getEncryptedShowdownOutcome", blockNumber: minBlock }));
+          const proof = await withRetry(() => sdk.decryption.decryptPublicValues([handle]), { lagTries: 8, otherTries: 8, delayMs: 5000 });
           setState({ running: true, step: "finalizing" });
           await write("finalizeShowdown", [proof.abiEncodedClearValues, proof.decryptionProof]);
         }
         setState({ running: false, step: "done" });
       } catch (e) {
+        console.error("[showdown] failed", describeStack(e));
         setState({ running: false, step: "idle", error: describeError(e) });
       } finally {
         onProgress();

@@ -14,12 +14,20 @@ export function WalletButton() {
 
   const base = "inline-flex h-9 items-center gap-2 rounded-sm px-4 font-display text-sm font-bold uppercase tracking-wider transition";
 
+  if (isReconnecting && !isConnected) {
+    return (
+      <span role="status" className={`${base} border border-white/15 text-mist`}>
+        Reconnecting…
+      </span>
+    );
+  }
+
   if (!isConnected) {
     return (
       <div className="flex flex-col items-end gap-1">
         <button
           type="button"
-          disabled={isPending || isReconnecting}
+          disabled={isPending}
           onClick={() => connect({ connector: connectors[0], chainId: CHAIN_ID })}
           className={`${base} bg-amber text-ink hover:bg-amber-soft disabled:opacity-60`}
         >
