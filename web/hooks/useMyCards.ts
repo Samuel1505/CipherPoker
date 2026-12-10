@@ -23,10 +23,13 @@ export function useMyCards(game: Address | undefined, available: boolean, isPlay
   const sdk = useZamaSDK();
   const pc = usePublicClient({ chainId: CHAIN_ID });
   const { address } = useAccount();
-  const [cards, setCards] = useState<DecodedCard[] | null>(null);
+  // Plaintext is keyed by game+wallet so switching either forgets it without an effect.
+  const key = `${game}:${address}`;
+  const [store, setStore] = useState<{ key: string; cards?: DecodedCard[]; category?: string }>({ key });
+  const cards = store.key === key ? (store.cards ?? null) : null;
+  const handCategory = store.key === key ? store.category : undefined;
   const [step, setStep] = useState<CardsStep>("idle");
   const [error, setError] = useState<string>();
-  const [handCategory, setHandCategory] = useState<string>();
   const [scoreStep, setScoreStep] = useState<"idle" | "decrypting">("idle");
   const busy = useRef(false);
 
@@ -44,20 +47,19 @@ export function useMyCards(game: Address | undefined, available: boolean, isPlay
       );
       setStep("decrypting");
       const clear = await sdk.decryption.decryptValues(handles.map((h) => ({ encryptedValue: h, contractAddress: game })));
-      setCards(
-        handles.map((h) => {
-          const v = lookup(clear, h);
-          if (typeof v !== "bigint" && typeof v !== "number") throw new Error("The relayer returned no value for one of your cards.");
-          return decodeCard(Number(v));
-        }),
-      );
+      const decoded = handles.map((h) => {
+        const v = lookup(clear, h);
+        if (typeof v !== "bigint" && typeof v !== "number") throw new Error("The relayer returned no value for one of your cards.");
+        return decodeCard(Number(v));
+      });
+      setStore((s) => ({ ...(s.key === key ? s : { key }), key, cards: decoded }));
     } catch (e) {
       setError(describeError(e));
     } finally {
       setStep("idle");
       busy.current = false;
     }
-  }, [game, pc, address, sdk]);
+  }, [game, pc, address, sdk, key]);
 
   const decryptScore = useCallback(async () => {
     if (!game || !pc || !address) return;
@@ -69,13 +71,14 @@ export function useMyCards(game: Address | undefined, available: boolean, isPlay
       const clear = await sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress: game }]);
       const v = lookup(clear, handle);
       if (typeof v !== "bigint") throw new Error("The relayer returned no hand score.");
-      setHandCategory(categoryFromScore(v));
+      const category = categoryFromScore(v);
+      setStore((s) => ({ ...(s.key === key ? s : { key }), key, category }));
     } catch (e) {
       setError(describeError(e));
     } finally {
       setScoreStep("idle");
     }
-  }, [game, pc, address, sdk]);
+  }, [game, pc, address, sdk, key]);
 
   // Silent reveal when a valid permit is already cached (no wallet popup).
   useEffect(() => {
@@ -93,12 +96,6 @@ export function useMyCards(game: Address | undefined, available: boolean, isPlay
       live = false;
     };
   }, [available, isPlayer, game, address, cards, sdk, decrypt]);
-
-  // Different wallet or game: forget previous plaintext.
-  useEffect(() => {
-    setCards(null);
-    setHandCategory(undefined);
-  }, [game, address]);
 
   return { cards, step, error, decrypt, handCategory, decryptScore, scoreBusy: scoreStep !== "idle" };
 }

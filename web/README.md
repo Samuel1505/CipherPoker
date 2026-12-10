@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CipherPoker web
 
-## Getting Started
+Next.js 16 (App Router, Cache Components) frontend for the CipherPoker contracts on Ethereum Sepolia.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm run lint && npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuration
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Only `NEXT_PUBLIC_*` values are used; there are no secrets in the frontend.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Default | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_FACTORY_ADDRESS` | factory v5 `0xbEa5…b217` | Table factory to use |
+| `NEXT_PUBLIC_SEPOLIA_RPC_URL` | publicnode Sepolia | RPC for reads and the Zama SDK |
 
-## Learn More
+Addresses, enums and chain config live in [lib/contracts.ts](lib/contracts.ts). ABIs in `lib/abi/` are copies of the Hardhat artifacts (`npx hardhat compile` in `../smartcontract`); re-copy them after any contract change.
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `app/page.tsx`: landing page. `app/(app)/`: wallet-aware routes (`/lobby`, `/table/[ref]`) wrapped in wagmi + Zama providers.
+- `hooks/`: all chain logic (`useTables`, `useResolvedGame`, `useGame`, `useDeal`, `useMyCards`, `useShowdown`, `useTx`). `components/`: presentation only.
+- `/table/[ref]` takes a factory table id (`/table/1`) or a game contract address.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How the game flow maps to the SDK
 
-## Deploy on Vercel
+- Deal: `startDeal()` → `sdk.decryption.decryptPublicValues([validityHandle])` → `finalizeDeal(abiEncodedClearValues, decryptionProof)`, looped until 10 cards; `DealRejected` is retried silently.
+- My cards: `sdk.permits.grantPermit([game])` (EIP-712) → `getMyPrivateCard(i)` → `sdk.decryption.decryptValues`. The opponent's cards are never requested.
+- Showdown: `evaluateHand(owner)` ×2 → public-decrypt the outcome → `finalizeShowdown`. Nothing is shown as a result until the contract is `Settled`.
+- Table list: enumerates `1..nextTableId-1` with one multicall of `getTable(id)` instead of scanning events, because public RPCs cap `getLogs` ranges.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tested / not tested
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Verified: lint, production build, landing/lobby/table render at 1440 px and 390 px; lobby and table read live Sepolia state; the Zama SDK public-decrypt (WASM + relayer) works from a real browser against a real handle and matches the on-chain winner.
+
+Not verified (needs two funded Sepolia wallets): the write flows (create/join/cancel/expire, deal loop, finalize, showdown), EIP-712 user decryption of own cards, and the expire/abort UI.
