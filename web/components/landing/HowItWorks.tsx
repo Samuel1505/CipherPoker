@@ -25,7 +25,7 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" className="relative mx-auto w-full max-w-6xl scroll-mt-8 px-5 py-24 sm:px-8">
       <div className="flex items-end justify-between gap-6 border-b border-white/10 pb-6">
-        <h2 className="display text-5xl font-bold sm:text-7xl">
+        <h2 className="display text-4xl font-bold sm:text-6xl">
           How it <span className="text-amber">works</span>
         </h2>
         <p className="hidden max-w-xs text-right font-mono text-[11px] uppercase tracking-[0.2em] text-mist sm:block">

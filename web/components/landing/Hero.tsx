@@ -37,9 +37,10 @@ export function Hero() {
         sizes="100vw"
         className="-z-20 object-cover object-[50%_40%] saturate-[0.95]"
       />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(5_12_13/0.55)_0%,rgb(5_12_13/0.18)_35%,rgb(5_12_13/0.45)_75%,#050c0d_100%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(5_12_13/0.35)_0%,rgb(5_12_13/0.0)_30%,rgb(5_12_13/0.15)_65%,rgb(5_12_13/0.85)_96%,#050c0d_100%)]" />
       <div aria-hidden="true" className="lamp absolute -top-24 right-[12%] -z-10 h-80 w-80" />
       <div aria-hidden="true" className="lamp absolute left-[8%] top-[30%] -z-10 h-64 w-64 [animation-delay:-3s]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_45%_38%_at_50%_52%,rgb(5_12_13/0.6),transparent)]" />
       <Atmosphere />
 
       <Ticker seed={1} className="relative z-20" />
@@ -72,19 +73,19 @@ export function Hero() {
           Five-card showdown · two players
         </p>
         <h1
-          className="display rise-in mt-5 text-[clamp(4.5rem,17vw,13.5rem)] font-extrabold text-cream drop-shadow-[0_6px_40px_rgb(0_0_0/0.8)]"
+          className="display rise-in mt-5 text-[clamp(3rem,10vw,8rem)] font-extrabold text-cream drop-shadow-[0_6px_40px_rgb(0_0_0/0.8)]"
           style={{ "--delay": "0.15s" } as React.CSSProperties}
         >
           Cipher<span className="text-amber">Poker</span>
         </h1>
         <p
-          className="rise-in mt-6 font-display text-2xl font-semibold uppercase tracking-wide text-cream sm:text-4xl"
+          className="rise-in mt-6 font-display text-xl font-semibold uppercase tracking-wide text-cream sm:text-3xl"
           style={{ "--delay": "0.3s" } as React.CSSProperties}
         >
           Where every card stays <span className="text-amber">encrypted.</span>
         </p>
         <p
-          className="rise-in mt-5 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg"
+          className="rise-in mt-5 max-w-xl text-sm leading-relaxed text-cream/80 sm:text-base"
           style={{ "--delay": "0.4s" } as React.CSSProperties}
         >
           Cards are dealt and compared under fully homomorphic encryption. Nobody sees a hand: not the chain, not your
@@ -94,21 +95,21 @@ export function Hero() {
         <div className="rise-in mt-9 flex flex-col items-center gap-3 sm:flex-row" style={{ "--delay": "0.5s" } as React.CSSProperties}>
           <Link
             href="/lobby"
-            className="group inline-flex h-12 items-center gap-2 rounded-sm bg-amber px-7 font-display text-lg font-bold uppercase tracking-wider text-ink transition hover:bg-amber-soft"
+            className="group inline-flex h-11 items-center gap-2 rounded-sm bg-amber px-6 font-display text-base font-bold uppercase tracking-wider text-ink transition hover:bg-amber-soft"
           >
             Take a seat
             <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" aria-hidden="true" />
           </Link>
           <a
             href="#how-it-works"
-            className="inline-flex h-12 items-center gap-2 rounded-sm border border-cream/30 px-7 font-display text-lg font-semibold uppercase tracking-wider text-cream transition hover:border-amber hover:text-amber-soft"
+            className="inline-flex h-11 items-center gap-2 rounded-sm border border-cream/30 px-6 font-display text-base font-semibold uppercase tracking-wider text-cream transition hover:border-amber hover:text-amber-soft"
           >
             <BookOpen className="h-5 w-5" aria-hidden="true" />
             How it works
           </a>
         </div>
 
-        <ul className="rise-in mt-12 flex flex-wrap justify-center gap-3" style={{ "--delay": "0.65s" } as React.CSSProperties}>
+        <ul className="rise-in mt-10 flex flex-wrap justify-center gap-3" style={{ "--delay": "0.65s" } as React.CSSProperties}>
           {[
             ["5", "cards"],
             ["2", "players"],

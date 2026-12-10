@@ -23,7 +23,7 @@ export function Fairness() {
       <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-brass">The fairness model</p>
-          <h2 className="display mt-4 text-5xl font-bold sm:text-7xl">
+          <h2 className="display mt-4 text-4xl font-bold sm:text-6xl">
             Nobody gets to <span className="text-amber">peek.</span>
           </h2>
           <p className="mt-5 max-w-md leading-relaxed text-cream/70">

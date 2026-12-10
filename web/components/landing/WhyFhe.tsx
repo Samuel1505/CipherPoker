@@ -13,7 +13,7 @@ export function WhyFhe() {
     <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 py-24 sm:px-8 lg:grid-cols-2">
       <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-brass">Why FHE</p>
-        <h2 className="display mt-4 text-5xl font-bold sm:text-7xl">
+        <h2 className="display mt-4 text-4xl font-bold sm:text-6xl">
           Compute on <span className="text-amber">sealed</span> cards
         </h2>
         <p className="mt-5 max-w-lg leading-relaxed text-cream/70">
