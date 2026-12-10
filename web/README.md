@@ -19,6 +19,8 @@ Only `NEXT_PUBLIC_*` values are used; there are no secrets in the frontend.
 
 Addresses, enums and chain config live in [lib/contracts.ts](lib/contracts.ts). ABIs in `lib/abi/` are copies of the Hardhat artifacts (`npx hardhat compile` in `../smartcontract`); re-copy them after any contract change.
 
+The landing-page ticker shows real ciphertext handles from recent `DealValidationRequested` / `ShowdownRevealRequested` events (falls back to decorative handles if the read fails).
+
 ## Layout
 
 - `app/page.tsx`: landing page. `app/(app)/`: wallet-aware routes (`/lobby`, `/table/[ref]`) wrapped in wagmi + Zama providers.
@@ -34,10 +36,10 @@ Addresses, enums and chain config live in [lib/contracts.ts](lib/contracts.ts). 
 
 ## Tested / not tested
 
-Verified end to end on Sepolia with two funded wallets, driving the real UI in headless Chromium (wallets were simulated in the test harness, which signs in Node; no keys touch the frontend): create table, join, the full 10-card deal loop (including resuming an interrupted deal), EIP-712 permit + user-decrypt of each player's own five cards, `evaluateHand` for both hands, public-decrypt of the outcome and `finalizeShowdown`. The UI showed the same winner the contract settled on, and the opponent's cards stayed sealed.
+Verified end to end on Sepolia with two funded wallets, driving the real UI in headless Chromium (wallets were simulated in the test harness, which signs in Node; no keys touch the frontend): create table, join (lobby button and the Join button on the table page), the full 10-card deal loop (including resuming an interrupted deal), EIP-712 permit + user-decrypt of each player's own five cards, `evaluateHand` for both hands, public-decrypt of the outcome and `finalizeShowdown`, and the expire-phase flow (timed-out banner, `expirePhase()`, aborted screen). The UI showed the same winner the contract settled on, and the opponent's cards stayed sealed.
 
 Also verified: lint, production build, landing/lobby/table at 1440 px and 390 px; the Zama SDK (WASM + relayer) runs in the browser.
 
-Not verified: a real browser-extension wallet (rejection and popup behaviour), cancel/expire-table, the expire-phase and aborted-round UI against a live deadline, and the draw/tie result screen.
+Not verified: a real browser-extension wallet (rejection and popup behaviour), cancel/expire-table in the lobby, and the draw/tie result screen.
 
 Public RPCs are load-balanced and rate-limited, so reads right after a receipt can hit a node that has not seen the block, and the relayer can 503. The hooks pin reads to the latest receipt's block and retry such transient failures (`lib/chain.ts`). For heavier use, set `NEXT_PUBLIC_SEPOLIA_RPC_URL` to a dedicated provider.

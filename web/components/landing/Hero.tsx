@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { decodeCard } from "@/lib/cards";
 import { CardBack, CardFace } from "@/components/cards/PlayingCard";
 import { Atmosphere } from "@/components/ui/Atmosphere";
-import { Ticker } from "@/components/ui/Ticker";
+import { LiveTicker } from "@/components/ui/LiveTicker";
 import { fakeHandle } from "@/lib/ciphertext";
 
 type Floater = {
@@ -43,7 +43,7 @@ export function Hero() {
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_45%_38%_at_50%_52%,rgb(5_12_13/0.6),transparent)]" />
       <Atmosphere />
 
-      <Ticker seed={1} className="relative z-20" />
+      <LiveTicker seed={1} className="relative z-20" />
 
       <div className="relative z-20 flex items-center justify-between px-5 pt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-mist sm:px-8 sm:text-[11px]">
         <span className="flex items-center gap-2 text-amber-soft">
@@ -126,7 +126,7 @@ export function Hero() {
         </ul>
       </div>
 
-      <Ticker seed={2} reverse className="relative z-20" />
+      <LiveTicker seed={2} reverse className="relative z-20" />
     </section>
   );
 }

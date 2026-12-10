@@ -5,17 +5,21 @@ import { useAccount } from "wagmi";
 import type { Address, Hex } from "viem";
 import { ArrowLeft } from "lucide-react";
 import { Backdrop } from "@/components/app/Backdrop";
-import { Notice } from "@/components/app/NetworkGate";
+import { NetworkGate, Notice } from "@/components/app/NetworkGate";
+import { TxNote } from "@/components/app/TxNote";
+import { useTx } from "@/hooks/useTx";
+import { tableFactoryAbi } from "@/lib/abi/factory";
 import { useNow } from "@/hooks/useNow";
 import { useGame } from "@/hooks/useGame";
 import { useResolvedGame } from "@/hooks/useResolvedGame";
+import type { TableInfo } from "@/hooks/useTables";
 import { useDeal } from "@/hooks/useDeal";
 import { useMyCards } from "@/hooks/useMyCards";
 import { useShowdown } from "@/hooks/useShowdown";
 import { useGameWrite } from "@/hooks/useGameWrite";
 import { describeError } from "@/lib/errors";
-import { Phase, TableState, explorerAddress, explorerTx } from "@/lib/contracts";
-import { sameAddr, shortAddr } from "@/lib/format";
+import { FACTORY_ADDRESS, Phase, TableState, explorerAddress, explorerTx } from "@/lib/contracts";
+import { ZERO_ADDRESS, sameAddr, shortAddr } from "@/lib/format";
 import { FeltTable } from "./FeltTable";
 import { PhaseBar } from "./PhaseBar";
 import { Seat, type SeatResult } from "./Seat";
@@ -49,10 +53,39 @@ export function TableView({ gameRef }: { gameRef: string }) {
         <Notice>
           {t.state === TableState.Open ? "Waiting for an opponent to join. The game contract is created when they do." : `This table is ${TableState[t.state].toLowerCase()}; no game was created.`}
         </Notice>
+        {t.state === TableState.Open ? <JoinPanel table={t} /> : null}
       </Shell>
     );
   }
   return <Shell><GameScreen gameAddress={resolved.gameAddress} tableId={resolved.table?.id} /></Shell>;
+}
+
+function JoinPanel({ table }: { table: TableInfo }) {
+  const { address } = useAccount();
+  const tx = useTx();
+  const isCreator = sameAddr(address, table.creator);
+  const invited = sameAddr(table.invitedPlayer, ZERO_ADDRESS) || sameAddr(table.invitedPlayer, address);
+  if (isCreator) return <Notice>You created this table. Share this page&apos;s link with your opponent.</Notice>;
+  return (
+    <NetworkGate>
+      {invited ? (
+        <div>
+          <button
+            type="button"
+            disabled={tx.busy}
+            onClick={() => void tx.send({ address: FACTORY_ADDRESS, abi: tableFactoryAbi, functionName: "joinTable", args: [table.id] }).catch(() => undefined)}
+            className="inline-flex h-12 items-center rounded-sm bg-amber px-7 font-display text-lg font-bold uppercase tracking-wider text-ink transition hover:bg-amber-soft disabled:opacity-60"
+          >
+            {tx.busy ? "Joining…" : "Join this table"}
+          </button>
+          <TxNote tx={tx} />
+          {tx.status === "confirmed" ? <p className="mt-2 text-sm text-mist">Joined. The table opens in a few seconds.</p> : null}
+        </div>
+      ) : (
+        <Notice tone="error">This table is invite-only for {shortAddr(table.invitedPlayer)}.</Notice>
+      )}
+    </NetworkGate>
+  );
 }
 
 function GameScreen({ gameAddress, tableId }: { gameAddress: Address; tableId?: bigint }) {
