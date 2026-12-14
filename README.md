@@ -1,12 +1,37 @@
+<div align="center">
+
 # CipherPoker
 
-**Where every card stays encrypted.**
+### Where every card stays encrypted.
 
-Poker where the smart contract deals, scores and compares hands it can never read. Two players, five cards each, on Ethereum. The only thing ever revealed is who won, with a proof anyone can verify.
+Poker where the smart contract deals, scores and compares hands it can never read.<br>
+Two players, five cards each, on Ethereum. The only thing ever revealed is who won, with a proof anyone can verify.
 
-**[Live app](https://cipherpoker.vercel.app)** · [How to play](docs/userflow.md) · [Demo video script](docs/demo.md) · [Architecture](docs/ARCHITECTURE.md) · [PRD](docs/PRD.md)
+[![Live app](https://img.shields.io/badge/live%20app-cipherpoker.vercel.app-e8a93a?style=for-the-badge)](https://cipherpoker.vercel.app)
+&nbsp;![Network](https://img.shields.io/badge/network-Sepolia%20testnet-5b6b8c?style=for-the-badge)
+&nbsp;![FHE](https://img.shields.io/badge/encryption-Zama%20FHE-1f6f4a?style=for-the-badge)
 
-> Testnet only (Ethereum Sepolia). No wagering, no pot, no real funds. Built on Zama's fully homomorphic encryption (FHE) for the Zama Developer Program, v0.1.
+[**Live app**](https://cipherpoker.vercel.app) · [How to play](docs/userflow.md) · [Demo video script](docs/demo.md) · [Architecture](docs/ARCHITECTURE.md) · [PRD](docs/PRD.md)
+
+<img src="docs/img/landing.jpg" alt="CipherPoker landing page: a painted sci-fi cantina poker table with the wordmark and tagline" width="860">
+
+</div>
+
+> **Testnet only.** Ethereum Sepolia, no wagering, no pot, no real funds. Built on Zama's fully homomorphic encryption (FHE) for the Zama Developer Program, v0.1.
+
+## Try it in 30 seconds
+
+| You have | Do this |
+|---|---|
+| Nothing but a browser | Open a finished round as a spectator: [`/table/9`](https://cipherpoker.vercel.app/table/9) or [`/table/3`](https://cipherpoker.vercel.app/table/3). You will see the felt table, the winner, and sealed cards you cannot read. |
+| A wallet on Sepolia | Open the [live app](https://cipherpoker.vercel.app), create a table, and invite a second wallet. Follow [How to play](docs/userflow.md). A full round takes about ten minutes. |
+| A terminal | Run it locally in four commands, see [How to run](#how-to-run). |
+
+## Contents
+
+- [What is this?](#what-is-this) · [A round in 60 seconds](#a-round-in-60-seconds) · [Who can see what](#who-can-see-what) · [Glossary](#plain-language-glossary)
+- [The problem](#the-problem) · [Why FHE, not ZK](#why-fhe-not-zk) · [Solution and architecture](#solution-and-architecture)
+- [Tech stack](#tech-stack) · [How to run](#how-to-run) · [Project layout](#project-layout) · [Status and limits](#status-and-limits)
 
 ---
 
@@ -18,17 +43,22 @@ CipherPoker removes that somebody. The game runs as a smart contract on Ethereum
 
 **Who is this for?**
 
-- **Players and curious visitors:** open the [live app](https://cipherpoker.vercel.app) and watch a finished round at `/table/3` without a wallet, or play one yourself with two Sepolia wallets.
-- **Developers:** a worked example of a contract that computes on private shared state with Zama's FHEVM, including the awkward parts (drawing without replacement, public decryption with proofs, timeouts). See [Architecture](#solution-and-architecture) and [How to run](#how-to-run).
-- **Judges and reviewers:** the [FHE vs ZK section](#why-fhe-not-zk) explains the design choice, and [Status and limits](#status-and-limits) is honest about what is and is not verified.
+- **Players and curious visitors:** watch a finished round without a wallet, or play one yourself with two Sepolia wallets.
+- **Developers:** a worked example of a contract that computes on private shared state with Zama's FHEVM, including the awkward parts (drawing without replacement, public decryption with proofs, phase timeouts). See [Solution and architecture](#solution-and-architecture) and [How to run](#how-to-run).
+- **Judges and reviewers:** [Why FHE, not ZK](#why-fhe-not-zk) explains the design choice, and [Status and limits](#status-and-limits) is explicit about what is and is not verified.
 
-### A round in 60 seconds
+## A round in 60 seconds
 
 1. **Sit down.** Alice connects a wallet and creates a table. Bob joins it. The factory contract deploys a fresh game contract just for the two of them. No money is involved.
 2. **Deal.** Either player clicks *Deal the cards*. For each of the ten cards the contract draws a random card under encryption. Zama's network is asked one yes/no question: was that draw valid and not a duplicate? A duplicate is thrown away and redrawn. Only that single bit is ever decrypted. A full deal is about 20 transactions and takes a few minutes.
-3. **Look at your own cards.** Each player signs a message in their wallet and decrypts *their own* five cards. Put two screens side by side: Alice sees her hand, Bob sees his, and each player's opponent seat stays sealed. Same chain, same contract, two different views.
+3. **Look at your own cards.** Each player signs a message in their wallet and decrypts *their own* five cards. Alice sees her hand, Bob sees his, and each player's opponent seat stays sealed. Same chain, same contract, two different views.
+
+<p align="center"><img src="docs/img/private-hands.jpg" alt="Split screen: Alice's screen shows her five cards face up and Bob's sealed; Bob's screen shows his own cards being decrypted while Alice's stay sealed" width="860"></p>
+
 4. **Showdown.** Anyone clicks *Score hands & settle*. The contract scores both hands on ciphertext and compares the two encrypted scores. Only the resulting winner is decrypted, and the contract accepts it only with a valid proof from Zama's network, so a relayer cannot lie about it.
 5. **Result.** *Player One wins* (or Two, or a draw), settled on-chain. The loser's cards, and the winner's cards as seen by the loser, were never revealed. Every step is a real Sepolia transaction with an Etherscan link in the UI.
+
+<p align="center"><img src="docs/img/result.jpg" alt="Both screens after settlement: Player One wins, each player sees only their own cards face up" width="860"></p>
 
 If a player disappears, nobody is stuck: every phase has a 15-minute deadline and anyone can expire a stalled one.
 
@@ -54,13 +84,6 @@ If a player disappears, nobody is stuck: every phase has a 15-minute deadline an
 | **Sepolia** | An Ethereum test network. Its ETH is free and has no value. |
 
 ---
-
-## Overview
-
-Two players sit at a table, each receives five private cards, and the contract decides who has the better hand. A round, in order: connect wallet, create or join a table, deal ten unique cards under encryption, each player privately reveals their own hand, the contract scores and compares both hands on ciphertext, and only the winner is decrypted and settled on-chain.
-
-- **Frontend:** `web/` (Next.js 16, wagmi/viem, Zama SDK)
-- **Contracts:** `smartcontract/` (Hardhat 2, Zama FHEVM Solidity)
 
 ## The problem
 
@@ -148,6 +171,16 @@ Card ids follow `(rank - 2) * 4 + suit` (ranks 2 to 14). The plaintext reference
 | Table factory v5 | `0xbEa5ff3943D6BE46A15268b122a29e15eB14b217` |
 | Game contract (deal v8) | Deployed by the factory per table; find it on the table page or via `getTable(id).gameAddress` |
 
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Contracts | Solidity with Zama FHEVM, Hardhat 2, ethers; a TypeScript plaintext reference evaluator as the test oracle |
+| Frontend | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v4 |
+| Wallet and chain | wagmi v3, viem, TanStack Query (injected wallets, Sepolia only) |
+| Encryption | `@zama-fhe/sdk` and `@zama-fhe/react-sdk` (user decrypt via EIP-712, public decrypt with KMS proofs) |
+| Hosting | Vercel (frontend), Ethereum Sepolia (contracts) |
+
 ## How to run
 
 ### Prerequisites
@@ -180,7 +213,11 @@ npm run build && npm start
 
 ### Play a round
 
-Open the [live app](https://cipherpoker.vercel.app) (or your local one), connect a wallet on Sepolia, and follow the guide in [`docs/userflow.md`](docs/userflow.md): create a table with one wallet, join with another, deal, reveal each hand privately, then score and settle. No wallet? Open `/table/3` to watch a finished round as a spectator.
+Open the [live app](https://cipherpoker.vercel.app) (or your local one), connect a wallet on Sepolia, and follow [`docs/userflow.md`](docs/userflow.md): create a table with one wallet, join with another, deal, reveal each hand privately, then score and settle. No wallet? Open `/table/9` or `/table/3` to watch finished rounds as a spectator.
+
+### Deploy the frontend
+
+The app is a standard Next.js project, so it deploys to Vercel as is. Set the project's **Root Directory** to `web`, add the optional `NEXT_PUBLIC_*` variables above (a dedicated Sepolia RPC is strongly recommended), and deploy. The live app runs this way.
 
 ### Contracts
 
@@ -231,9 +268,24 @@ docs/              PRD, architecture, how to play (userflow), demo video script
 ## Status and limits
 
 - **v0.1, testnet only.** One round per game contract; start a new table to play again. Repeat rounds and match history are not built.
-- **Verified:** local contract tests (25 passing); full two-wallet rounds on Sepolia, both through the contract tests and by driving the real UI (deal, private reveal, showdown, expire/abort).
-- **Not yet verified:** behaviour with a real browser-extension wallet's popups and rejections, the draw (tie) result screen, and lobby cancel/expire from the UI.
+- **Verified:**
+  - Local contract tests (25 passing).
+  - Full two-wallet rounds on Sepolia, both through the contract tests and by driving the real UI on the deployed site: create, join, deal ten cards, private reveal by each player, encrypted showdown and verified settlement.
+  - The phase-timeout path: an expired phase aborts the round with no winner.
+  - Joining from the table page, and recovery from public-RPC lag and relayer 503s during a deal.
+- **Not yet verified:** behaviour with a real browser-extension wallet's popups and rejections (test runs used a scripted EIP-1193 wallet), the draw (tie) result screen, and cancelling or expiring an open table from the lobby.
+- **Known rough edges:** the deal is slow by design (about 20 transactions, minutes of relayer round trips), and the free public Sepolia RPC rate-limits, so set `NEXT_PUBLIC_SEPOLIA_RPC_URL` for anything beyond a quick look.
 - **Not audited.** The FHEVM randomness assumptions, per-card retry cost and the evaluator's gas/HCU profile still need a security and performance review before any production use.
+
+## Documentation
+
+| Doc | What it is |
+|---|---|
+| [`docs/userflow.md`](docs/userflow.md) | How to play, every screen and state, timeouts and troubleshooting |
+| [`docs/demo.md`](docs/demo.md) | Voiceover script for the 3-minute demo video |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Contract design, ACL model and risks |
+| [`docs/PRD.md`](docs/PRD.md) | Product requirements |
+| [`web/README.md`](web/README.md) | Frontend config, SDK mapping and what was tested |
 
 ## License
 
