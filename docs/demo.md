@@ -1,121 +1,102 @@
-# CipherPoker: demo video script
+# CipherPoker: 3-minute demo video script
 
-A shot-by-shot script for a 3 to 4 minute demo video. For the full rules and every UI state, see [`userflow.md`](userflow.md).
+Voiceover script for the demo video (**2:48 total**). The video shows one real, end-to-end round on Ethereum Sepolia, played through the live app at https://cipherpoker.vercel.app with two wallets (Alice and Bob) side by side. For the full rules and every UI state, see [`userflow.md`](userflow.md).
 
-**Pitch in one line:** poker where the contract deals, scores and compares hands it can never read, and the only thing revealed is the winner.
+**One-line pitch:** poker where the contract deals, scores and compares hands it can never read, and the only thing revealed is the winner.
 
-## Before you record
+## How to record your voice
 
-| Item | Setup |
-|---|---|
-| Two wallets | Alice and Bob, funded with about 0.1 Sepolia ETH each. Use two browser profiles, placed side by side (Alice left, Bob right). |
-| RPC | Set `NEXT_PUBLIC_SEPOLIA_RPC_URL` in `web/.env.local` to a dedicated provider so the deal does not stall. |
-| App | `cd web && npm run build && npm start`, then open http://localhost:3000. Use the production build, it is smoother than dev. |
-| Screen | 1920x1080, browser zoom 100%, hide bookmarks and extensions, do not disturb on. |
-| Spare table | Have one already-dealt table ready (see "Pre-record the slow part"). |
+1. Play the silent video (`cipherpoker-demo-silent.mp4`) while you read, or read along with the timestamps below.
+2. Read each block **inside its time window**. The words are written to fit with room to breathe, so speak at a relaxed pace and let the pauses happen. Do not rush to fill the time.
+3. Record **one continuous file** (m4a, wav or mp3) in a quiet room, mic about a hand's width from your mouth. Leave about one second of silence at the start.
+4. If a line goes wrong, pause two seconds and re-read the whole block. Mistakes are easy to cut out.
+5. Send the file back and it gets mixed over the video (loudness-normalised, silence padded to the end of the video).
 
-### Pre-record the slow part
+If you would rather record scene by scene, name the files `01.wav` to `08.wav`. Each scene's start time is in the table.
 
-A live deal takes 5 to 6 minutes (about 20 transactions). Do not record it in real time. Two options:
+## The script
 
-1. **Record the deal separately** and speed it up 8x in the edit, with the on-screen status text still readable.
-2. **Deal off camera**, then record from "Reveal my hand" onward on that table. Cut in a 10 second sped-up clip of the dealing for context.
+Total about 320 words. Times are when each scene begins in the video.
 
-Either way, say in the voiceover that the deal takes a few minutes because every card costs two transactions.
+### 1. Hook · 0:00 to 0:24 · landing page
 
-## Script
+*On screen: the hero, then a slow scroll through "How it works" and "Compute on sealed cards".*
 
-Times are targets for the final cut. **SAY** is voiceover, **DO** is what you do on screen.
+> Poker has a trust problem. Somewhere, a server or a dealer sees every card, and you just have to trust that they're not peeking.
+>
+> CipherPoker removes that someone. It's a two-player poker showdown on Ethereum, where the cards stay encrypted, even from the contract that deals them.
 
-### 1. Hook (0:00 to 0:15), landing page
+### 2. Create a table · 0:24 to 0:41 · lobby
 
-**SHOW:** the hero, slow scroll down to the ticker.
+*On screen: Take a seat, connect wallet, Create table (the click lands at about 0:31).*
 
-**SAY:** "Online poker has a trust problem. Someone, a server or a dealer, sees every card. CipherPoker removes that someone. The deck is dealt and the hands are compared entirely under encryption, on Ethereum."
+> Alice connects her wallet and creates a table. One transaction. There's no money in this game, it's a pure showdown, so all that's at stake is who has the better hand.
 
-**DO:** point at the ticker. **SAY:** "These strings are real ciphertext handles from recent games. Nobody, including the contract, can read what's inside."
+### 3. Bob joins · 0:41 to 0:52 · split screen
 
-### 2. Why not just ZK (0:15 to 0:35), landing page, "Why FHE" section
+*On screen: Alice's and Bob's screens side by side. Bob clicks Join this table at about 0:45.*
 
-**DO:** scroll to *Why FHE*.
+> Bob joins from the table link. The factory contract then deploys a fresh game contract, just for the two of them.
 
-**SAY:** "A zero-knowledge proof can show a hand is valid, but the data still has to live somewhere in the clear. With fully homomorphic encryption, the contract itself computes on encrypted cards: it draws, removes duplicates, scores and compares, without ever decrypting. We use Zama's FHE for this."
+### 4. The deal · 0:52 to 1:36 · split screen, sped up 8x
 
-### 3. Create and join (0:35 to 1:05), lobby
+*On screen: Alice clicks Deal the cards at about 0:53. Cards slide on, the progress bar fills, "re-shuffling" appears at least once.*
 
-**DO (Alice):** click **Take a seat**, **Connect wallet**, then **Create table**. Confirm in the wallet.
+> Now the deal. For every card, the contract draws a random value under encryption. It can't see it, and neither can anyone else.
+>
+> The only thing we ask Zama's decryption network is one yes-or-no question: was that draw valid, and not a duplicate? If it was a duplicate, the app simply re-shuffles.
+>
+> Ten cards take about twenty transactions, and around six minutes live, so we've sped this part up eight times. That's the price of a contract that never learns a card.
 
-**SAY:** "Alice opens a table. It's a single transaction."
+### 5. Private hands · 1:36 to 2:02 · split screen (the key moment)
 
-**DO (Bob, right screen):** connect, find the table in the list, click **Join**.
+*On screen: Alice clicks Reveal my hand at about 1:38 and her five cards flip. Bob clicks at about 1:47 and his flip. Each screen keeps the opponent's cards sealed.*
 
-**SAY:** "Bob joins. The factory deploys a fresh game contract just for these two players. No funds, no wagering, it's a pure showdown."
+> Now the key moment. Each player signs a request to decrypt their own hand, and only their own.
+>
+> Alice sees her five cards. Bob sees his. Now look at the opponent's seat on each screen. Still sealed.
+>
+> Same chain, same contract, same table. Two completely different views.
 
-**DO:** both click **Go to table**. Hold on the felt table for two seconds.
+### 6. Showdown · 2:02 to 2:28 · split screen
 
-### 4. The deal (1:05 to 1:45), table page
+*On screen: Alice clicks Score hands and settle at about 2:03. Status text: scoring player one, scoring player two, both scored, reveal the result.*
 
-**DO (Alice):** click **Deal the cards**. Show the first two or three cards, then cut to the sped-up clip.
+> Showdown. The contract scores both hands on ciphertext, then compares the two encrypted scores.
+>
+> The result is a single encrypted value: player one, player two, or a draw. Only that value is decrypted, and the contract accepts it only with a proof from the Zama network.
 
-**SAY:** "For each card the contract draws a random value under encryption. The app then asks the Zama network one yes or no question: was that draw valid and not a duplicate? Only that single bit is decrypted. If it's a duplicate, the app re-shuffles on its own."
+### 7. Result · 2:28 to 2:40 · split screen
 
-**DO:** point at the status text ("Drawing under encryption…", "Waiting for the Zama relayer…") and the progress pips.
+*On screen: the "Player One wins" banner and the winner's glow, held for several seconds.*
 
-**SAY:** "Ten cards, about twenty transactions. That's the cost of a contract that never learns a card."
+> Player One wins. And notice what was never revealed: the loser's cards, and the full deck.
 
-### 5. The key moment: private hands (1:45 to 2:30), split screen
+### 8. Close · 2:40 to 2:48 · end card
 
-**DO:** with both screens visible and all cards sealed, click **Reveal my hand** on Alice's side and sign the message. Then do the same on Bob's side.
+*On screen: CipherPoker logo, tagline, live URL.*
 
-**SAY:** "Now each player decrypts their own hand with a signed request. Alice sees her five cards. Bob sees his. Look at the other seat on each screen: still sealed."
+> CipherPoker. Where every card stays encrypted. Try it live on Sepolia.
 
-**DO:** slowly pan between the two screens. Pause on each opponent's sealed cards for a beat.
+## Delivery tips
 
-**SAY:** "Same chain, same contract, same cards on the table. Two different views. Only the owner can decrypt."
+- **Tone:** calm and confident, like explaining something clever to a friend. Not a sales pitch.
+- **Pause** for a full second after "Still sealed." and after "Player One wins." The picture is doing the work.
+- **Say "encrypted"**, not "hidden". Say "decrypts their own hand", not "reveals". The difference is the whole point.
+- **Pronunciation:** "Zama" is ZAH-muh. "Sepolia" is seh-POH-lee-uh. "Ethereum" is ee-THEER-ee-um.
+- Keep it to testnet. This is a Sepolia demo of one round, not a real-money game.
 
-### 6. Showdown (2:30 to 3:15), either screen
+## What the video shows (for reference)
 
-**DO:** click **Score hands & settle**. Show the status text as it progresses.
+| Time | Scene | Real-time length |
+|---|---|---|
+| 0:00 | Landing page | 24 s |
+| 0:24 | Lobby: connect, create table | 17 s of footage, 33 s real |
+| 0:41 | Bob joins | 11 s of footage, 27 s real |
+| 0:52 | Deal, 10 cards, 8x speed | 44 s of footage, about 6 min real |
+| 1:36 | Both players decrypt their own hands | 26 s |
+| 2:02 | Score and settle, about 1.8x speed | 26 s of footage, 46 s real |
+| 2:28 | Result held on screen | 12 s |
+| 2:40 | End card | 8 s |
 
-**SAY:** "The contract scores both hands on ciphertext, then compares the two encrypted scores. The result is one encrypted value: player one, player two, or draw. Only that value is decrypted, and the contract accepts it only with a proof from Zama's network. A relayer can't lie about the winner."
-
-**DO:** the winner banner appears. Hold for three seconds. Click **Decrypt my hand score** on the winner's screen to show, for example, "One pair".
-
-**SAY:** "Player One wins. Notice what was never revealed: the loser's cards, the winner's cards to the loser, and the full deck."
-
-### 7. Proof and close (3:15 to 3:40)
-
-**DO:** scroll to **Transactions this session**, click one Etherscan link and show the real transaction. Then back to the landing page.
-
-**SAY:** "Every step is a real Sepolia transaction. Timeouts mean nobody can freeze the game, anyone can expire a stalled phase. CipherPoker is live on testnet today. Cards stay encrypted, the winner is verified."
-
-**END CARD:** project name, tagline, GitHub URL.
-
-## Shot list (cheat sheet)
-
-| # | Screen | Hold on | Length |
-|---|---|---|---|
-| 1 | Landing hero and ticker | Ciphertext handles | 15s |
-| 2 | Landing, Why FHE | Section heading | 20s |
-| 3 | Lobby then table | Ready to deal | 30s |
-| 4 | Table, dealing (sped up) | Progress pips, status text | 40s |
-| 5 | Split screen, both reveals | The two sealed opponent seats | 45s |
-| 6 | Table, showdown | Winner banner | 45s |
-| 7 | Etherscan, end card | Transaction link | 25s |
-
-## If something goes wrong on camera
-
-| Problem | Fix |
-|---|---|
-| Deal stalls on a relayer or RPC error | The app retries for about a minute. If it stops, click **Resume dealing**, and cut the pause in the edit. |
-| A card re-shuffles | Keep it in. Say: "A duplicate was drawn, so the contract rejected it and drew again." It shows the system works. |
-| Wallet popup hidden behind the window | Keep the wallet extension pinned and visible before recording. |
-| Out of time or funds | Open a finished table as a spectator, `/table/3`, to show the settled state without wallets. |
-| Phase timer runs out | Click **Expire phase**, then create a new table. |
-
-## Voiceover tips
-
-- Keep to the privacy story: what the contract can and cannot see. That's what makes this different from other onchain card games.
-- Do not claim it handles real money or mainnet. It is a Sepolia testnet demo of one round.
-- Say "encrypted" and "decrypted only for the owner", avoid "hidden" or "shuffled off-chain", which suggest a trusted party.
-- Leave one second of silence after the winner banner appears.
+Every transaction in the video is real and was made on Sepolia from the live site. Wallet approval popups are not shown, because the recording drives two test wallets programmatically, so the video does not display the signing prompts a player would see in MetaMask.
