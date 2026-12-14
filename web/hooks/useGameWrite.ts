@@ -15,13 +15,20 @@ export function useGameWrite(game?: Address, onTx?: (label: string, hash: Hex) =
   return useCallback(
     async (functionName: GameFn, args: readonly unknown[] = []): Promise<TransactionReceipt> => {
       if (!game || !pc) throw new Error("Game not ready.");
-      const hash = await writeContractAsync({
-        address: game,
-        abi: dealAbi,
-        functionName,
-        args,
-        chainId: CHAIN_ID,
-      } as Parameters<typeof writeContractAsync>[0]);
+      // Gas estimation runs against the RPC before the wallet prompt, and a lagging load-balanced node
+      // answers "Missing or invalid parameters". Retry only those lag errors (otherTries: 1 means a
+      // wallet rejection or a real revert surfaces immediately and never re-prompts).
+      const hash = await withRetry(
+        () =>
+          writeContractAsync({
+            address: game,
+            abi: dealAbi,
+            functionName,
+            args,
+            chainId: CHAIN_ID,
+          } as Parameters<typeof writeContractAsync>[0]),
+        { lagTries: 15, otherTries: 1 },
+      );
       onTx?.(functionName, hash);
       // Load-balanced RPCs can throw while the tx is still propagating; the tx is already sent, so keep waiting.
       const receipt = await withRetry(() => pc.waitForTransactionReceipt({ hash }));
