@@ -2,19 +2,37 @@
 
 **Where every card stays encrypted.**
 
-A two-player, five-card poker showdown on Ethereum Sepolia, dealt and compared entirely under Zama FHE. Nobody sees a hand: not the chain, not your opponent, not us. Only the verified winner is revealed.
+Poker where the smart contract deals, scores and compares hands it can never read. Two players, five cards each, on Ethereum. The only thing ever revealed is who won, with a proof anyone can verify.
 
-> Testnet only. No wagering, no pot, no real funds. Built for the Zama Developer Program (v0.1).
+**[Live app](https://cipherpoker.vercel.app)** · [How to play](docs/userflow.md) · [Demo video script](docs/demo.md) · [Architecture](docs/ARCHITECTURE.md) · [PRD](docs/PRD.md)
 
-- **Frontend:** `web/` (Next.js 16, wagmi/viem, Zama SDK)
-- **Contracts:** `smartcontract/` (Hardhat 2, Zama FHEVM Solidity)
-- **Docs:** [`docs/demo.md`](docs/demo.md) (user flow and demo script) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/PRD.md`](docs/PRD.md)
+> Testnet only (Ethereum Sepolia). No wagering, no pot, no real funds. Built on Zama's fully homomorphic encryption (FHE) for the Zama Developer Program, v0.1.
 
 ---
 
-## Overview
+## What is this?
 
-Two players sit at a table, each receives five private cards, and the contract decides who has the better hand. The point is the privacy model:
+Online poker has a trust problem: somebody, usually a server or a dealer, sees every card. You have to trust that they are not peeking, not dealing themselves good hands and not lying about the result.
+
+CipherPoker removes that somebody. The game runs as a smart contract on Ethereum, and the cards are **encrypted** from the moment they are drawn. Thanks to FHE, the contract can still do everything poker needs (draw random cards, make sure none repeat, rank each hand, compare two hands) **without ever decrypting a card**. When the round ends, only one value is decrypted: *player one wins*, *player two wins*, or *draw*.
+
+**Who is this for?**
+
+- **Players and curious visitors:** open the [live app](https://cipherpoker.vercel.app) and watch a finished round at `/table/3` without a wallet, or play one yourself with two Sepolia wallets.
+- **Developers:** a worked example of a contract that computes on private shared state with Zama's FHEVM, including the awkward parts (drawing without replacement, public decryption with proofs, timeouts). See [Architecture](#solution-and-architecture) and [How to run](#how-to-run).
+- **Judges and reviewers:** the [FHE vs ZK section](#why-fhe-not-zk) explains the design choice, and [Status and limits](#status-and-limits) is honest about what is and is not verified.
+
+### A round in 60 seconds
+
+1. **Sit down.** Alice connects a wallet and creates a table. Bob joins it. The factory contract deploys a fresh game contract just for the two of them. No money is involved.
+2. **Deal.** Either player clicks *Deal the cards*. For each of the ten cards the contract draws a random card under encryption. Zama's network is asked one yes/no question: was that draw valid and not a duplicate? A duplicate is thrown away and redrawn. Only that single bit is ever decrypted. A full deal is about 20 transactions and takes a few minutes.
+3. **Look at your own cards.** Each player signs a message in their wallet and decrypts *their own* five cards. Put two screens side by side: Alice sees her hand, Bob sees his, and each player's opponent seat stays sealed. Same chain, same contract, two different views.
+4. **Showdown.** Anyone clicks *Score hands & settle*. The contract scores both hands on ciphertext and compares the two encrypted scores. Only the resulting winner is decrypted, and the contract accepts it only with a valid proof from Zama's network, so a relayer cannot lie about it.
+5. **Result.** *Player One wins* (or Two, or a draw), settled on-chain. The loser's cards, and the winner's cards as seen by the loser, were never revealed. Every step is a real Sepolia transaction with an Etherscan link in the UI.
+
+If a player disappears, nobody is stuck: every phase has a 15-minute deadline and anyone can expire a stalled one.
+
+### Who can see what
 
 | | Who can see it |
 |---|---|
@@ -24,7 +42,25 @@ Two players sit at a table, each receives five private cards, and the contract d
 | Hand scores | Only the hand's owner (optional) |
 | The outcome (player one / player two / draw) | Everyone, with a proof the contract verifies |
 
-A round, in order: connect wallet, create or join a table, deal ten unique cards under encryption, each player privately reveals their own hand, the contract scores and compares both hands on ciphertext, and only the winner is decrypted and settled on-chain. Every phase has a 15-minute deadline, so a player who stalls cannot freeze the game.
+### Plain-language glossary
+
+| Term | Meaning here |
+|---|---|
+| **FHE** (fully homomorphic encryption) | Encryption you can compute on. The contract adds, compares and selects on encrypted values and gets an encrypted answer, without ever seeing the inputs. |
+| **Ciphertext handle** | The encrypted value as the chain sees it: a 32-byte identifier. The ticker on the landing page shows real ones. |
+| **Zama KMS / relayer** | Zama's network that holds the decryption key in a threshold setup. It decrypts only what the contract has explicitly allowed, and returns a signed proof. |
+| **User decrypt** | A player signs an EIP-712 message to read *their own* cards. Nobody else is granted access. |
+| **Public decrypt** | Used for exactly two values: the "valid draw" bit during dealing and the final outcome. The contract verifies the proof before acting. |
+| **Sepolia** | An Ethereum test network. Its ETH is free and has no value. |
+
+---
+
+## Overview
+
+Two players sit at a table, each receives five private cards, and the contract decides who has the better hand. A round, in order: connect wallet, create or join a table, deal ten unique cards under encryption, each player privately reveals their own hand, the contract scores and compares both hands on ciphertext, and only the winner is decrypted and settled on-chain.
+
+- **Frontend:** `web/` (Next.js 16, wagmi/viem, Zama SDK)
+- **Contracts:** `smartcontract/` (Hardhat 2, Zama FHEVM Solidity)
 
 ## The problem
 
@@ -144,7 +180,7 @@ npm run build && npm start
 
 ### Play a round
 
-Open the app, connect a wallet on Sepolia, and follow the walkthrough in [`docs/demo.md`](docs/demo.md): create a table with one wallet, join with another, deal, reveal each hand privately, then score and settle. No wallet? Open `/table/3` to watch a finished round as a spectator.
+Open the [live app](https://cipherpoker.vercel.app) (or your local one), connect a wallet on Sepolia, and follow the guide in [`docs/userflow.md`](docs/userflow.md): create a table with one wallet, join with another, deal, reveal each hand privately, then score and settle. No wallet? Open `/table/3` to watch a finished round as a spectator.
 
 ### Contracts
 
@@ -189,7 +225,7 @@ web/               Next.js 16 app
   hooks/           All chain logic (tables, game state, deal, cards, showdown)
   components/      Presentation (cards, felt table, lobby)
   lib/             Contract config, ABIs, helpers
-docs/              PRD, architecture, demo script
+docs/              PRD, architecture, how to play (userflow), demo video script
 ```
 
 ## Status and limits

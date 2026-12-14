@@ -1,173 +1,121 @@
-# CipherPoker: demo and user flow
+# CipherPoker: demo video script
 
-A walkthrough of one complete round, from opening the site to a verified winner. Use it as a demo script or as a manual test plan.
+A shot-by-shot script for a 3 to 4 minute demo video. For the full rules and every UI state, see [`userflow.md`](userflow.md).
 
-CipherPoker is a two-player, one-round, five-card poker showdown on Ethereum Sepolia. Cards are dealt and compared under Zama FHE. Nobody sees a hand except its owner, and only the final outcome (player one, player two, or draw) is revealed, with a proof the contract verifies. There is no wagering and no real funds.
+**Pitch in one line:** poker where the contract deals, scores and compares hands it can never read, and the only thing revealed is the winner.
 
-## Before you start
+## Before you record
 
-| You need | Notes |
+| Item | Setup |
 |---|---|
-| Two Sepolia wallets | One per player, in two separate browser profiles (or one normal and one private window with the wallet extension enabled). Fund each with about 0.05 to 0.1 Sepolia ETH; a full round is roughly 25 transactions. |
-| The app running | `cd web && npm install && npm run dev`, then open http://localhost:3000. |
-| A reliable RPC (recommended) | Set `NEXT_PUBLIC_SEPOLIA_RPC_URL` in `web/.env.local` to a dedicated provider. The free public RPC rate-limits and can lag. |
-| About 10 minutes | The deal is the slow part (see "Timing"). |
+| Two wallets | Alice and Bob, funded with about 0.1 Sepolia ETH each. Use two browser profiles, placed side by side (Alice left, Bob right). |
+| RPC | Set `NEXT_PUBLIC_SEPOLIA_RPC_URL` in `web/.env.local` to a dedicated provider so the deal does not stall. |
+| App | `cd web && npm run build && npm start`, then open http://localhost:3000. Use the production build, it is smoother than dev. |
+| Screen | 1920x1080, browser zoom 100%, hide bookmarks and extensions, do not disturb on. |
+| Spare table | Have one already-dealt table ready (see "Pre-record the slow part"). |
 
-Call the two players **Alice** (creates the table, becomes Player One) and **Bob** (joins, becomes Player Two).
+### Pre-record the slow part
 
-## The flow at a glance
+A live deal takes 5 to 6 minutes (about 20 transactions). Do not record it in real time. Two options:
 
-```
-Landing → Lobby → Create table (Alice) → Join (Bob) → Deal (either) →
-Reveal my hand (each, privately) → Score hands & settle → Verified result
-```
+1. **Record the deal separately** and speed it up 8x in the edit, with the on-screen status text still readable.
+2. **Deal off camera**, then record from "Reveal my hand" onward on that table. Cut in a 10 second sped-up clip of the dealing for context.
 
-## Step by step
+Either way, say in the voiceover that the deal takes a few minutes because every card costs two transactions.
 
-### 1. Landing page (`/`)
+## Script
 
-**See:** full-screen hero over the cantina painting, the "Where every card stays encrypted" tagline, floating face-up and sealed cards, a ticker of ciphertext handles along the top and bottom.
+Times are targets for the final cut. **SAY** is voiceover, **DO** is what you do on screen.
 
-**Say:** the ticker handles are real: they come from recent on-chain deal and showdown events. Scroll to show *How it works*, *The fairness model* and *Why FHE*.
+### 1. Hook (0:00 to 0:15), landing page
 
-**Do:** click **Take a seat**.
+**SHOW:** the hero, slow scroll down to the ticker.
 
-### 2. Lobby (`/lobby`): connect a wallet
+**SAY:** "Online poker has a trust problem. Someone, a server or a dealer, sees every card. CipherPoker removes that someone. The deck is dealt and the hands are compared entirely under encryption, on Ethereum."
 
-**Do (Alice):** click **Connect wallet** (top right). If the wallet is on another network, a **Switch to Sepolia** button appears; use it. The app is Sepolia-only.
+**DO:** point at the ticker. **SAY:** "These strings are real ciphertext handles from recent games. Nobody, including the contract, can read what's inside."
 
-**See:** your short address in the header, the *Create a table* and *Open a table* panels, and a list of existing tables with their state, creator, invitee and age.
+### 2. Why not just ZK (0:15 to 0:35), landing page, "Why FHE" section
 
-### 3. Create a table (Alice)
+**DO:** scroll to *Why FHE*.
 
-**Do:**
-1. Leave the invite field empty to open the table to anyone, or paste Bob's address to make it invite-only.
-2. Click **Create table** and confirm in the wallet.
+**SAY:** "A zero-knowledge proof can show a hand is valid, but the data still has to live somewhere in the clear. With fully homomorphic encryption, the contract itself computes on encrypted cards: it draws, removes duplicates, scores and compares, without ever decrypting. We use Zama's FHE for this."
 
-**See:** "Waiting for confirmation…", then "Confirmed." with a link to the transaction. The new table appears in the list as **Open**.
+### 3. Create and join (0:35 to 1:05), lobby
 
-*(1 wallet confirmation.)*
+**DO (Alice):** click **Take a seat**, **Connect wallet**, then **Create table**. Confirm in the wallet.
 
-### 4. Join the table (Bob)
+**SAY:** "Alice opens a table. It's a single transaction."
 
-Bob can join two ways:
+**DO (Bob, right screen):** connect, find the table in the list, click **Join**.
 
-- **From the lobby:** connect, find the table in the list, click **Join**.
-- **From the table page:** open `/table/<id>` and click **Join this table**. This is the link Alice would share.
+**SAY:** "Bob joins. The factory deploys a fresh game contract just for these two players. No funds, no wagering, it's a pure showdown."
 
-**See:** the table flips to **Ready**. The factory deploys a fresh game contract for these two players, and the table page switches from "waiting for an opponent" to the felt table showing **Ready to deal**. Both players click **Go to table** (or open `/table/<id>`).
+**DO:** both click **Go to table**. Hold on the felt table for two seconds.
 
-*(1 wallet confirmation for Bob.)*
+### 4. The deal (1:05 to 1:45), table page
 
-Anyone else can open the same page without a wallet and watch as a spectator; they see everything except the cards.
+**DO (Alice):** click **Deal the cards**. Show the first two or three cards, then cut to the sped-up clip.
 
-### 5. The table
+**SAY:** "For each card the contract draws a random value under encryption. The app then asks the Zama network one yes or no question: was that draw valid and not a duplicate? Only that single bit is decrypted. If it's a duplicate, the app re-shuffles on its own."
 
-**See:** an oval felt table in the style of the painting. Two seats (Player One, Player Two), five empty card slots each, a phase bar showing **Ready to deal**, deal progress `0 / 10`, and a countdown once a phase has a deadline. Your own seat is at the bottom and tagged **YOU**.
+**DO:** point at the status text ("Drawing under encryption…", "Waiting for the Zama relayer…") and the progress pips.
 
-### 6. Deal (either player)
+**SAY:** "Ten cards, about twenty transactions. That's the cost of a contract that never learns a card."
 
-**Do:** click **Deal the cards**. The button drives the whole deal on its own.
+### 5. The key moment: private hands (1:45 to 2:30), split screen
 
-**What happens under the hood, per card:**
-1. `startDeal()` draws a random card entirely under encryption (wallet confirmation).
-2. The app asks the Zama relayer to publicly decrypt only one bit: "was that draw valid (in range and not a duplicate)?" This takes a few seconds to a few tens of seconds.
-3. `finalizeDeal(...)` submits the proof, and the contract checks the signature (wallet confirmation).
+**DO:** with both screens visible and all cards sealed, click **Reveal my hand** on Alice's side and sign the message. Then do the same on Bob's side.
 
-**See:** sealed cards slide onto the table one by one and the progress pips fill (`3 / 10`, `4 / 10`...). Status text explains each step ("Drawing under encryption…", "Waiting for the Zama relayer…", "Submitting the proof…").
+**SAY:** "Now each player decrypts their own hand with a signed request. Alice sees her five cards. Bob sees his. Look at the other seat on each screen: still sealed."
 
-**Re-shuffling is normal.** A rejected draw (a duplicate) shows "re-shuffling…" and the app retries by itself. After it, the counter notes how many times it re-shuffled.
+**DO:** slowly pan between the two screens. Pause on each opponent's sealed cards for a beat.
 
-**Pause and resume:** **Pause after this card** stops cleanly. Clicking **Resume dealing** (or reloading the page) continues from where the contract is. Either player can resume.
+**SAY:** "Same chain, same contract, same cards on the table. Two different views. Only the owner can decrypt."
 
-*(About 20 wallet confirmations in total for the 10 cards, more if draws are rejected.)*
+### 6. Showdown (2:30 to 3:15), either screen
 
-**Say:** at no point does a plaintext deck exist. The chain only ever learns "valid or not".
+**DO:** click **Score hands & settle**. Show the status text as it progresses.
 
-### 7. Reveal my hand (each player, privately)
+**SAY:** "The contract scores both hands on ciphertext, then compares the two encrypted scores. The result is one encrypted value: player one, player two, or draw. Only that value is decrypted, and the contract accepts it only with a proof from Zama's network. A relayer can't lie about the winner."
 
-**See:** after card 10, the phase becomes **Dealt**, all ten cards are sealed, and two buttons appear: **Reveal my hand** and **Score hands & settle**.
+**DO:** the winner banner appears. Hold for three seconds. Click **Decrypt my hand score** on the winner's screen to show, for example, "One pair".
 
-**Do (Alice, then Bob, each on their own screen):** click **Reveal my hand** and sign the EIP-712 message in the wallet. This message authorizes decryption of that player's own five cards only.
+**SAY:** "Player One wins. Notice what was never revealed: the loser's cards, the winner's cards to the loser, and the full deck."
 
-**See:** Alice's five cards flip face-up on Alice's screen. Bob's screen shows Bob's cards face-up. **Each player's opponent seat stays sealed**, which is the key demo moment: put the two screens side by side.
+### 7. Proof and close (3:15 to 3:40)
 
-The signature is cached, so reloading the page reveals your hand again without a new popup.
+**DO:** scroll to **Transactions this session**, click one Etherscan link and show the real transaction. Then back to the landing page.
 
-*(1 signature per player, no gas.)*
+**SAY:** "Every step is a real Sepolia transaction. Timeouts mean nobody can freeze the game, anyone can expire a stalled phase. CipherPoker is live on testnet today. Cards stay encrypted, the winner is verified."
 
-### 8. Score and settle
+**END CARD:** project name, tagline, GitHub URL.
 
-**Do (either player):** click **Score hands & settle**.
+## Shot list (cheat sheet)
 
-**What happens:**
-1. `evaluateHand(PlayerOne)` and `evaluateHand(PlayerTwo)`: the contract scores each hand on ciphertext (two wallet confirmations; either player may submit both).
-2. The two encrypted scores are compared, producing one encrypted outcome (player one, player two, or draw).
-3. The app public-decrypts only that outcome and calls `finalizeShowdown(...)`, which the contract accepts only with a valid KMS proof (one wallet confirmation).
+| # | Screen | Hold on | Length |
+|---|---|---|---|
+| 1 | Landing hero and ticker | Ciphertext handles | 15s |
+| 2 | Landing, Why FHE | Section heading | 20s |
+| 3 | Lobby then table | Ready to deal | 30s |
+| 4 | Table, dealing (sped up) | Progress pips, status text | 40s |
+| 5 | Split screen, both reveals | The two sealed opponent seats | 45s |
+| 6 | Table, showdown | Winner banner | 45s |
+| 7 | Etherscan, end card | Transaction link | 25s |
 
-**See:** "Scoring player one's hand under encryption…", then "Both hands are scored…", then a **PLAYER ONE WINS** (or **PLAYER TWO WINS** / **DRAW**) banner. The winning seat glows, and the phase reads **Settled**. Nothing is shown as a result until the chain confirms it.
+## If something goes wrong on camera
 
-*(3 wallet confirmations.)*
-
-### 9. After the result
-
-- The footer panel says the outcome was verified on-chain and that opponent cards were never revealed.
-- A player who wants to know their hand category can click **Decrypt my hand score** (for example "One pair"). This is a private decryption, visible only to that player.
-- **Transactions this session** at the bottom lists every transaction with an Etherscan link.
-- Each game contract supports **one round**. To play again, create a new table from the lobby. Repeat rounds and match history are out of scope for v0.1.
-
-## Timeouts and failure states
-
-Every phase has a **15-minute** deadline, shown as a countdown in the phase bar.
-
-| Situation | What the UI shows | What to do |
-|---|---|---|
-| A player stalls and the deadline passes | A red **"This phase has timed out"** banner with **Expire phase** | Anyone (even a spectator with a wallet) clicks **Expire phase**. |
-| Expired during the draw validation step | The round gets one more 15-minute window to retry | Click **Resume dealing**. |
-| Expired in any other phase | **ROUND ABORTED · NO WINNER** | Start a new table. |
-| An open table nobody joins | After 24 hours the lobby shows **Expire** | Anyone can expire it. The creator can **Cancel** it at any time while it is open. |
-| Wrong network | A **Switch to Sepolia** prompt | Click it. |
-| Rejected signature or transaction | A red message such as "You rejected the request in your wallet." | Click the action again. |
-
-## Timing
-
-Based on a full test round on Sepolia:
-
-- Create and join: about 30 seconds each.
-- Deal: roughly 5 to 6 minutes for 10 cards (each card is two transactions plus a relayer round trip of 10 to 30 seconds).
-- Reveal: a few seconds per player after signing.
-- Score and settle: about 1 minute.
-
-If you only have a few minutes, use a pre-dealt table (below) for the reveal and showdown, and show the deal live only briefly.
-
-## Demo without wallets or waiting (spectator fallback)
-
-No wallet is needed to look at a finished game. Both of these are settled rounds on Sepolia, open them as a spectator:
-
-- `/table/3`: a round played through this UI. Player One won; both hands are sealed for spectators.
-- `/table/0xE8FB42BcA22d16077352D8Ce4a324cf46c07E9a1`: the earlier deal v8 test instance (opened by game address).
-
-Good for showing the felt table, the **Settled** state and the verified-result copy without any transactions. Table `/table/2` shows the **Aborted** state.
-
-## Talking points
-
-- **What is hidden:** every card, for everyone except its owner; the full hands; the scores. **What is revealed:** one value, the winner, plus a proof.
-- **Why FHE:** the contract computes on cards it cannot read (draw, de-duplicate, score, compare). No server holds the deck and there is no trusted dealer.
-- **Why so many transactions:** the deal needs two per card (a private draw, then a verified finalize). That is the price of the contract never learning a card.
-- **Fairness:** timeouts mean a player cannot freeze the game; anyone can expire a stalled phase.
-- **Scope:** testnet only, no wagering or funds, one round per game contract.
-
-## Contracts (Sepolia, chain id 11155111)
-
-| | Address |
+| Problem | Fix |
 |---|---|
-| Table factory v5 | `0xbEa5ff3943D6BE46A15268b122a29e15eB14b217` |
-| Game (deal v8) | deployed by the factory for each table, found under `getTable(id).gameAddress` or on the table page |
+| Deal stalls on a relayer or RPC error | The app retries for about a minute. If it stops, click **Resume dealing**, and cut the pause in the edit. |
+| A card re-shuffles | Keep it in. Say: "A duplicate was drawn, so the contract rejected it and drew again." It shows the system works. |
+| Wallet popup hidden behind the window | Keep the wallet extension pinned and visible before recording. |
+| Out of time or funds | Open a finished table as a spectator, `/table/3`, to show the settled state without wallets. |
+| Phase timer runs out | Click **Expire phase**, then create a new table. |
 
-## Troubleshooting
+## Voiceover tips
 
-- **"Missing or invalid parameters" or a 503 in the console:** the public RPC or relayer lagged. The app retries by itself for up to about a minute; if it still stops, click **Resume dealing** or the failed action again. A dedicated RPC (`NEXT_PUBLIC_SEPOLIA_RPC_URL`) avoids most of this.
-- **"Public decryption failed":** transient relayer error. The app retries; resume if it gives up.
-- **Cards will not reveal:** make sure you are on the seat's own wallet. A non-player wallet cannot decrypt any card by design.
-- **Wallet shows "Reconnecting…" after a reload:** wait a second; it restores the previous connection.
-- **Stuck dealing and the countdown is under a few minutes:** keep going; if it hits zero, use **Expire phase**, then start a new table.
+- Keep to the privacy story: what the contract can and cannot see. That's what makes this different from other onchain card games.
+- Do not claim it handles real money or mainnet. It is a Sepolia testnet demo of one round.
+- Say "encrypted" and "decrypted only for the owner", avoid "hidden" or "shuffled off-chain", which suggest a trusted party.
+- Leave one second of silence after the winner banner appears.
